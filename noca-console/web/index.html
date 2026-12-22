@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="noca-token" content="__NOCA_TOKEN__">
+<title>NOCA</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script type="application/json" id="nocaConfig">__NOCA_CONFIG__</script>
+</head>
+<body class="offline">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="sweep" aria-hidden="true"></div>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="line"></div>
+  <div class="word">NOCA</div>
+  <div class="sub">OPEN COMPUTER AGENT</div>
+  <pre id="bootLog"></pre>
+  <div class="pct"><span id="bootPct">0</span>%<small>INITIALIZING</small></div>
+  <div class="skip">CLICK OR PRESS ANY KEY TO SKIP</div>
+</div>
+
+<div class="hud">
+  <header class="top reveal" data-d=".05s">
+    <div class="mark"><span class="logo" data-t="NOCA">NOCA</span><span class="pill" id="pill">STARTING</span></div>
+    <div class="toggles">
+      <button class="tog" id="voiceTog" type="button" aria-pressed="true" title="Spoken replies (V)">VOICE</button>
+      <button class="tog" id="sfxTog" type="button" aria-pressed="true" title="Interface sounds (S)">SOUND</button>
+      <button class="tog" id="wakeTog" type="button" aria-pressed="false" title="Listen for “NOCA” (W)">WAKE WORD</button>
+      <button class="tog" id="setTog" type="button" title="Settings (,)">SETTINGS</button>
+    </div>
+    <div class="clock"><strong id="time">--:--</strong><span id="date"></span></div>
+  </header>
+
+  <aside class="side left">
+    <section class="panel reveal" data-d=".15s" data-dx="-30px" aria-labelledby="dh"><h2 id="dh">SYSTEMS <small id="sysCount"></small></h2>
+      <ul class="diag" id="diag"></ul><div class="fix" id="fix"></div></section>
+    <section class="panel reveal" data-d=".3s" data-dx="-30px" aria-labelledby="th"><h2 id="th">TELEMETRY <small id="uptime">00:00:00</small></h2>
+      <div class="tele"><div><b id="tMissions">0</b><span>missions</span></div><div><b id="tActions">0</b><span>actions</span></div><div><b id="tApprovals">0</b><span>approvals</span></div></div>
+      <canvas class="spark" id="spark"></canvas></section>
+    <section class="panel reveal" data-d=".45s" data-dx="-30px" aria-labelledby="mh"><h2 id="mh">MISSIONS <small><button class="tog" id="newTask" type="button">NEW</button></small></h2>
+      <ul class="missions scroll" id="missions"></ul></section>
+  </aside>
+
+  <main class="center">
+    <div class="coreWrap" id="coreWrap" role="button" tabindex="0" aria-label="Talk to NOCA">
+      <canvas id="core"></canvas>
+      <div class="coreLabel" id="coreState">STANDBY</div>
+    </div>
+    <div class="speech" aria-live="polite">
+      <p class="said" id="said"></p>
+      <p class="heard" id="heard"></p>
+      <div id="action"></div>
+    </div>
+  </main>
+
+  <aside class="side right">
+    <section class="panel reveal" data-d=".2s" data-dx="30px" aria-labelledby="ph"><h2 id="ph">FLIGHT PLAN <small id="stepCount"></small></h2><ol class="steps scroll" id="steps"></ol></section>
+    <section class="panel reveal" data-d=".35s" data-dx="30px" aria-labelledby="lh"><h2 id="lh">ACTIVITY</h2><ul class="feed scroll" id="feed"></ul></section>
+  </aside>
+
+  <form class="cmd reveal" id="cmd" data-d=".55s">
+    <label for="prompt">COMMAND</label>
+    <input id="prompt" autocomplete="off" placeholder="Tell NOCA what to do on its computer">
+    <button class="mic" id="mic" type="button" aria-pressed="false" title="Talk (Space)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span class="sr">Talk</span>
+    </button>
+    <button class="btn" id="send" type="submit">EXECUTE</button>
+  </form>
+  <div class="keys reveal" data-d=".65s"><kbd>SPACE</kbd> talk &nbsp; <kbd>/</kbd> type &nbsp; <kbd>V</kbd> voice &nbsp; <kbd>S</kbd> sound &nbsp; <kbd>W</kbd> wake word &nbsp; <kbd>F</kbd> full screen &nbsp; <kbd>,</kbd> settings</div>
+</div>
+
+<dialog id="settings" class="settings" aria-labelledby="sh">
+  <form method="dialog" id="sForm">
+    <h2 id="sh">SETTINGS</h2>
+    <p>Saved on this Mac in <code>~/.config/noca/config.json</code>. Changes apply straight away.</p>
+
+    <fieldset><legend>ASSISTANT</legend>
+      <div class="grid">
+        <div><label for="sAsst">NAME</label><input type="text" id="sAsst" maxlength="24" autocomplete="off" spellcheck="false"></div>
+        <div><label for="sAddr">ADDRESS ME AS</label>
+          <select id="sAddr"><option value="sir">Sir</option><option value="ma'am">Ma'am</option><option value="boss">Boss</option><option value="name">My name</option><option value="none">No title</option></select></div>
+      </div>
+      <div id="nameRow" hidden><label for="sName">YOUR NAME</label><input type="text" id="sName" maxlength="40" autocomplete="given-name"></div>
+      <label for="sCity">HOME CITY</label><input type="text" id="sCity" maxlength="60" autocomplete="address-level2" placeholder="Uses your time zone if blank">
+      <p class="hint">For weather and anything local.</p>
+      <label for="sPers">PERSONALITY</label><textarea id="sPers" maxlength="1500"></textarea>
+      <p class="hint">How it thinks and talks. Plain sentences work best.</p>
+    </fieldset>
+
+    <fieldset><legend>VOICE</legend>
+      <div class="grid">
+        <div><label for="sEngine">ENGINE</label>
+          <select id="sEngine"><option value="natural">Natural (OpenAI)</option><option value="system">Mac voice (offline)</option></select></div>
+        <div id="nRow"><label for="sNVoice">VOICE</label><select id="sNVoice"></select></div>
+        <div id="sRow"><label for="sVoice">VOICE</label><select id="sVoice"></select></div>
+      </div>
+      <div class="grid">
+        <div><label for="sRate">SPEED</label><input type="range" id="sRate" min="0.8" max="1.25" step="0.01"></div>
+        <div id="pRow"><label for="sPitch">PITCH</label><input type="range" id="sPitch" min="0.7" max="1.2" step="0.01"></div>
+      </div>
+      <div id="styleRow"><label for="sStyle">VOICE DIRECTION</label><textarea id="sStyle" maxlength="1200"></textarea>
+      <p class="hint">Accent, age, tone and pace for the natural voice.</p></div>
+    </fieldset>
+
+    <fieldset><legend>LISTENING</legend>
+      <label class="check"><input type="checkbox" id="sHands"> Hands-free: always listening, answers when spoken to</label>
+      <div class="grid">
+        <div><label for="sWake">WAKE WORDS</label><input type="text" id="sWake" autocomplete="off" spellcheck="false"><p class="hint">Comma separated.</p></div>
+        <div><label for="sEos">REPLY AFTER A PAUSE OF</label>
+          <select id="sEos"><option value="700">0.7 s (quick)</option><option value="1000">1 s</option><option value="1400">1.4 s</option><option value="1800">1.8 s (patient)</option></select>
+          <p class="hint">Trailing off on "and…" or "the…" waits longer.</p></div>
+      </div>
+      <label class="check"><input type="checkbox" id="sCloud"> Accurate transcription: sentences meant for the assistant are re-heard in the cloud</label>
+    </fieldset>
+
+    <fieldset><legend>APPEARANCE</legend>
+      <div class="swatches" id="sTheme" role="radiogroup" aria-label="Theme"></div>
+      <div class="grid">
+        <div><label for="sLayout">LAYOUT</label><select id="sLayout"><option value="orb">Orb only</option><option value="full">Full console</option></select></div>
+        <div>
+          <label class="check"><input type="checkbox" id="sCaps"> Captions</label>
+          <label class="check"><input type="checkbox" id="sSfx"> Interface sounds</label>
+          <label class="check"><input type="checkbox" id="sBoot"> Startup sequence</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <p class="err" id="sErr" role="alert"></p>
+    <div class="row"><button class="btn ghost" type="button" id="sReset">RESET ALL</button><span class="spacer"></span>
+      <button class="btn ghost" type="button" id="sTest">TEST VOICE</button><button class="btn ghost" value="cancel" formnovalidate>CANCEL</button><button class="btn" type="button" id="sSave">SAVE</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>
